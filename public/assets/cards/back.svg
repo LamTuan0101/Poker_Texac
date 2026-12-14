@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140">
+  <rect x="1" y="1" width="98" height="138" rx="9" fill="#fff5d9" stroke="#b89b61"/>
+  <rect x="7" y="7" width="86" height="126" rx="6" fill="#10243b" stroke="#cfad69" stroke-width="3"/>
+  <pattern id="p" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+    <rect width="12" height="12" fill="#10243b"/><path d="M0 6h12" stroke="#d1ad69" stroke-width="2"/>
+  </pattern><rect x="12" y="12" width="76" height="116" rx="4" fill="url(#p)" opacity=".8"/>
+  <circle cx="50" cy="70" r="27" fill="#10243b" stroke="#e2c487" stroke-width="3"/>
+  <text x="50" y="83" text-anchor="middle" font-size="42" fill="#f2cd83" font-family="Georgia">♠</text>
+</svg>

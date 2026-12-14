@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Royal Felt • Texas Hold'em</title>
+<style>
+    * {
+        box-sizing: border-box
+    }
+    
+    body {
+        margin: 0;
+        background: #080f15;
+        color: #faf8ef;
+        font: 15px Arial, sans-serif;
+        --gold: #f2cd83
+    }
+    
+    header,
+    nav,
+    button,
+    .seat,
+    .row,
+    footer,
+    .info,
+    .actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px
+    }
+    
+    header {
+        justify-content: space-between;
+        padding: 0 5%;
+        height: 72px;
+        background: #0c151d;
+        border-bottom: 1px solid #ffffff15
+    }
+    
+    strong {
+        font: bold 26px Georgia;
+        color: var(--gold);
+        display: flex;
+        gap: 10px;
+        align-items: center
+    }
+    
+    strong span {
+        font-size: 39px
+    }
+    
+    button {
+        background: #18242f;
+        border: 1px solid #ffffff20;
+        color: inherit;
+        font: bold 14px Arial;
+        cursor: pointer;
+        padding: 11px 16px;
+        border-radius: 10px
+    }
+    
+    button:hover:enabled {
+        filter: brightness(1.22)
+    }
+    
+    button:disabled {
+        opacity: .45;
+        cursor: default
+    }
+    
+    nav button {
+        background: transparent;
+        color: #dadfe4
+    }
+    
+    nav svg {
+        width: 18px;
+        height: 18px;
+        stroke: currentColor;
+        fill: none;
+        stroke-width: 1.7
+    }
+    
+    main {
+        background: radial-gradient(ellipse, #142c31, transparent 73%), repeating-linear-gradient(125deg, #ffffff02 0 1px, transparent 1px 6px);
+        height: max(534px, calc(100svh - 214px));
+        position: relative;
+        display: grid;
+        place-items: center;
+        overflow: hidden
+    }
+    
+    .info {
+        position: absolute;
+        top: 19px;
+        left: 5%;
+        font-size: 13px;
+        color: #adbfc7
+    }
+    
+    .info b {
+        color: white
+    }
+    
+    .info i {
+        background: #5ce4af;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        box-shadow: 0 0 10px #35eaa6
+    }
+    
+    .table {
+        position: relative;
+        width: min(85%, 1080px);
+        height: 72%;
+        border-radius: 500px;
+        background: radial-gradient(ellipse, #168361, #09573f 68%, #052b27);
+        box-shadow: inset 0 0 35px #001e19, 0 0 0 3px #bb914b, 0 0 0 7px #31271e, 0 0 0 20px #202934, 0 0 0 22px #40464c, 0 0 0 28px #10161b, 0 26px 60px 28px #000a
+    }
+    
+    .table:before,
+    .table:after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='155' height='155'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.78' numOctaves='3'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.22' d='M0 0h155v155H0z'/%3E%3C/svg%3E");
+        mix-blend-mode: overlay
+    }
+    
+    .table:after {
+        inset: 16px;
+        background: none;
+        border: 1px solid #ffe9ac60;
+        mix-blend-mode: normal
+    }
+    
+    .center,
+    .player {
+        position: absolute;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        text-align: center;
+        z-index: 1
+    }
+    
+    .center {
+        top: 50%
+    }
+    
+    .player {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        white-space: nowrap
+    }
+    
+    .bot {
+        top: 0
+    }
+    
+    .you {
+        top: 100%
+    }
+    
+    .seat {
+        padding: 8px 22px 8px 9px;
+        border-radius: 50px;
+        background: linear-gradient(#1c2b34, #101920);
+        box-shadow: 0 5px 15px #0007;
+        border: 2px solid #53616a;
+        text-align: left;
+        min-width: 155px
+    }
+    
+    .active {
+        border-color: var(--gold);
+        box-shadow: 0 0 22px #ffcf6140
+    }
+    
+    .seat svg {
+        width: 52px;
+        border-radius: 100%;
+        background: #334659
+    }
+    
+    .seat b {
+        display: block;
+        margin-bottom: 4px
+    }
+    
+    .seat em {
+        color: var(--gold);
+        font: bold 16px Arial
+    }
+    
+    .seat em:before {
+        content: "◉ ";
+        font-size: 14px
+    }
+    
+    img {
+        width: clamp(55px, min(7vw, 10vh), 102px);
+        display: block;
+        border-radius: 8%;
+        box-shadow: 0 5px 10px #001b1980;
+        animation: deal .32s ease-out
+    }
+    
+    @keyframes deal {
+        from {
+            opacity: 0;
+            translate: 0 -15px
+        }
+    }
+    
+    .row {
+        gap: 9px
+    }
+    
+    .player img:first-child {
+        transform: rotate(-8deg);
+        margin-right: -16px
+    }
+    
+    .player img:last-child {
+        transform: rotate(8deg)
+    }
+    
+    .bot img {
+        width: clamp(46px, min(5vw, 8vh), 74px)
+    }
+    
+    .pot {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 18px;
+        border-radius: 25px;
+        background: #042d25c9;
+        color: #d2e7dd;
+        font-size: 14px;
+        margin-bottom: 17px
+    }
+    
+    .pot b {
+        font-size: 20px;
+        color: var(--gold)
+    }
+    
+    .chip {
+        width: 23px;
+        height: 23px;
+        border: 3px dashed white;
+        border-radius: 50%;
+        background: #d43a46;
+        box-shadow: 0 3px #92252b, 0 5px #fff, 0 7px #b62930;
+        outline: 1px solid #ae3037;
+        translate: 0 -3px
+    }
+    
+    .stage {
+        font: bold 13px Arial;
+        letter-spacing: 3px;
+        color: #d7eddf;
+        margin-top: 20px
+    }
+    
+    .stage:before,
+    .stage:after {
+        content: " ◆ ";
+        color: #c3ac70
+    }
+    
+    .empty {
+        opacity: .38;
+        box-shadow: none
+    }
+    
+    .dealer:after {
+        content: "D";
+        background: #faf6e6;
+        color: #242321;
+        border: 2px solid #baa276;
+        border-radius: 50%;
+        padding: 4px 6px;
+        font: bold 12px Arial
+    }
+    
+    footer {
+        min-height: 142px;
+        flex-direction: column;
+        background: #0d161f;
+        border-top: 1px solid #27353f;
+        padding: 15px
+    }
+    
+    .actions button {
+        width: clamp(124px, 16vw, 210px);
+        height: 53px;
+        font-size: 16px
+    }
+    
+    .gold {
+        background: linear-gradient(#ffdf99, #dfb464);
+        color: #271e13
+    }
+    
+    #fold {
+        color: #ffa1a1;
+        background: #301f28;
+        border-color: #743f49
+    }
+    
+    #call {
+        background: #135446;
+        border-color: #27866e
+    }
+    
+    #msg {
+        color: #d8e2e5;
+        line-height: 1.5;
+        text-align: center
+    }
+    
+    #msg b {
+        color: var(--gold)
+    }
+    
+    [hidden] {
+        display: none!important
+    }
+    
+    dialog {
+        width: min(94%, 660px);
+        background: #121f29;
+        border: 1px solid #465461;
+        border-radius: 18px;
+        color: white;
+        padding: 24px;
+        line-height: 1.6
+    }
+    
+    dialog::backdrop {
+        background: #000a
+    }
+    
+    dialog button {
+        float: right
+    }
+    
+    h2 {
+        margin: 0 0 16px;
+        color: var(--gold)
+    }
+    
+    #cards {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 9px
+    }
+    
+    #cards img {
+        width: 100%
+    }
+    
+    input {
+        accent-color: #edbf72;
+        width: 100%;
+        margin: 20px 0
+    }
+    
+    li {
+        padding: 3px
+    }
+    
+    @media(max-width:760px) {
+        header {
+            height: 60px;
+            padding: 0 3%
+        }
+        strong {
+            font-size: 20px
+        }
+        nav {
+            gap: 5px
+        }
+        nav button {
+            padding: 9px
+        }
+        nav span {
+            display: none
+        }
+        .info {
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            white-space: nowrap
+        }
+        .table {
+            width: 92%;
+            height: 65%;
+            border-radius: 130px;
+            box-shadow: inset 0 0 20px #011e17, 0 0 0 2px #bb914b, 0 0 0 11px #24303a, 0 0 0 14px #10161b
+        }
+        .table:after {
+            inset: 8px
+        }
+        main {
+            height: max(490px, calc(100svh - 202px))
+        }
+        .row {
+            gap: 4px
+        }
+        img {
+            width: min(16vw, 75px)
+        }
+        .seat {
+            font-size: 14px;
+            min-width: 115px;
+            padding: 6px 13px 6px 5px;
+            gap: 7px
+        }
+        .seat svg {
+            width: 39px
+        }
+        .player {
+            gap: 14px
+        }
+        .actions {
+            gap: 6px
+        }
+        .actions button {
+            width: 30vw;
+            font-size: 14px;
+            padding: 3px
+        }
+        #cards {
+            grid-template-columns: repeat(4, 1fr)
+        }
+        #msg {
+            font-size: 14px
+        }
+        .pot {
+            margin-bottom: 12px
+        }
+        .stage {
+            margin-top: 14px
+        }
+    }
+</style>
+<header><strong><span>♠</span>Royal Felt</strong>
+    <nav>
+        <button aria-label="Bộ bài" onclick="gallery()"><svg viewBox="0 0 24 24"><rect x="9" y="4" width="12" height="17" rx="2"/><path d="M7 4L2 6l4 15m9-12 2 3-2 3-2-3z"/></svg><span>Bộ bài</span></button>
+        <button aria-label="Luật chơi" onclick="rules()"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9 9a3 3 0 1 1 4 3q-1 0-1 3m0 2v2"/></svg><span>Luật chơi</span></button>
+        <button aria-label="Chơi lại" title="Chơi lại" onclick="resetGame()"><svg viewBox="0 0 24 24"><path d="M4 10a8.5 8.5 0 1 1 1 7M4 3v7h7"/></svg></button></nav>
+</header>
+<main>
+    <div class="info"><i></i><b>Texas Hold’em</b> • <span id="round"></span> • Blind 10 / 20</div>
+    <div class="table">
+        <div class="player bot">
+            <div class="seat" id="s1"></div>
+            <div class="row" id="h1"></div>
+        </div>
+        <div class="center">
+            <div class="pot">
+                <div class="chip"></div> Tổng cược <b id="pot"></b></div>
+            <div class="row" id="board"></div>
+            <div class="stage" id="stage"></div>
+        </div>
+        <div class="player you">
+            <div class="seat" id="s0"></div>
+            <div class="row" id="h0"></div>
+        </div>
+    </div>
+</main>
+<footer>
+    <div id="msg" aria-live="polite"></div>
+    <div class="actions"><button id="fold" onclick="move(-1)">Bỏ bài</button><button id="call" onclick="move(0)"></button><button class="gold" id="raise" onclick="choose()">Tố</button><button class="gold" id="next" onclick="deal()">Ván tiếp theo</button></div>
+</footer>
+<dialog id="box"></dialog>
+<script>
+    const $ = id => document.getElementById(id),
+        suits = '♠♥♦♣',
+        ranks = '23456789TJQKA',
+        deck = [...suits].flatMap(s => [...ranks].map(r => r + s))
+
+    function card(c) {
+        const r = c[0] == 'T' ? '10' : c[0],
+            s = c[1],
+            color = '♥♦'.includes(s) ? '#ce2642' : '#142030'
+        const corner = '<text x="16" y="27" font-size="26" font-weight="bold">' + r + '</text><text x="16" y="48" font-size="23">' + s + '</text>'
+        let svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 140" text-anchor="middle" font-family="Arial,sans-serif" fill="' + color + '">'
+        if (c == '-') svg += '<rect x="1" y="1" width="98" height="138" rx="8" fill="#003b30" stroke="#fff" stroke-dasharray="6 4"/><text x="50" y="84" fill="#75b99c" font-size="40">♠</text>'
+        else if (c == '?') svg += '<pattern id="p" width="14" height="18" patternUnits="userSpaceOnUse"><rect width="14" height="18" fill="#192c49"/><path d="M7 0L14 9 7 18 0 9Z" fill="none" stroke="#cbad71"/></pattern><rect width="100" height="140" fill="#fff5da"/><rect x="5" y="5" width="90" height="130" fill="url(#p)"/><circle cx="50" cy="70" r="28" fill="#112036" stroke="#f7d28c" stroke-width="3"/><text x="50" y="85" font-size="46" fill="#f7d28c">♠</text>'
+        else svg += '<rect width="100" height="140" fill="#fffef9"/>' + corner + '<g transform="rotate(180 50 70)">' + corner + '</g>' + ('JQK'.includes(r) ? '<path d="M32 49L28 31 42 40 50 24 58 40 72 31 68 49Z" fill="#dca645"/>' : '') + '<text x="50" y="' + ('JQK'.includes(r) ? 96 : 90) + '" font-size="59" font-family="Georgia,serif">' + s + '</text>'
+        return '<img class="' + (c == '-' ? 'empty' : '') + '" alt="' + (c == '?' ? 'Bài úp' : c == '-' ? 'Ô trống' : r + ' ' + ['bích', 'cơ', 'rô', 'tép'][suits.indexOf(s)]) + '" src="data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg + '</svg>') + '">'
+    }
+
+    function avatar(bot) {
+        return '<svg viewBox="0 0 64 64"><path fill="' + (bot ? '#f0863d' : '#9cabc3') + '" d="M8 8L26 17H38L56 8 54 33 60 39 32 58 4 39 10 33Z"/><path fill="#fff2da" d="M4 39Q22 34 32 46Q42 34 60 39L32 58Z"/><path d="M16 29L26 33 24 37 19 36ZM48 29L38 33 40 37 45 36ZM26 44H38L32 50Z" fill="#18202a"/><path d="M13 15L22 20 15 25M51 15L42 20 49 25" fill="#513544"/></svg>'
+    }
+    const names = ['Mậu thầu', 'Một đôi', 'Hai đôi', 'Sám cô', 'Sảnh', 'Thùng', 'Cù lũ', 'Tứ quý', 'Thùng phá sảnh', 'Sảnh chúa']
+
+    function score(a) {
+        let v = a.map(c => ranks.indexOf(c[0]) + 2).sort((x, y) => y - x)
+        let count = x => v.filter(y => y == x).length
+        let u = [...new Set(v)].sort((x, y) => count(y) - count(x))
+        let f = a.every(c => c[1] == a[0][1]),
+            t = u.length == 5 ? (v[0] - v[4] == 4 ? v[0] : v.join() == '14,5,4,3,2' ? 5 : 0) : 0
+        let n = count(u[0]),
+            m = count(u[1]),
+            k = f && t ? t == 14 ? 9 : 8 : n == 4 ? 7 : n == 3 && m == 2 ? 6 : f ? 5 : t ? 4 : n == 3 ? 3 : n == 2 ? m == 2 ? 2 : 1 : 0
+        return [k, ...(t ? [t] : u), 0, 0, 0, 0].slice(0, 6).reduce((b, x) => b * 15 + x)
+    }
+
+    function best(a) {
+        if (a.length == 5) return score(a)
+        return Math.max(...a.map((_, i) => best(a.filter((_, j) => j != i))))
+    }
+    const kind = a => a.length < 5 ? +(a[0][0] == a[1][0]) : Math.floor(best(a) / 15 ** 5)
+    let money = [1000, 1000],
+        hand = 0,
+        button, turn, pile, h, board, bet, pot, done, reveal, acted, minRaise, timer, notice
+
+    function pay(i, n) {
+        money[i] -= n;
+        bet[i] += n;
+        pot += n
+    }
+
+    function deal(first = false) {
+        clearTimeout(timer)
+        if (!money[0] || !money[1]) {
+            money = [1000, 1000];
+            hand = 0
+        }
+        button = hand++ % 2;
+        turn = button;
+        done = reveal = acted = false;
+        minRaise = 20;
+        notice = ''
+        pile = deck.slice()
+        for (let i = 51; i; i--) {
+            let j = Math.floor(Math.random() * (i + 1));
+            [pile[i], pile[j]] = [pile[j], pile[i]]
+        }
+        h = [pile.splice(0, 2), pile.splice(0, 2)];
+        board = [];
+        pot = 0;
+        bet = [0, 0]
+        let cap = Math.min(...money)
+        pay(button, Math.min(10, cap));
+        pay(1 - button, Math.min(20, cap))
+        if (first) {
+            pay(0, 10);
+            board = pile.splice(0, 3);
+            bet = [0, 0];
+            acted = true;
+            notice = 'Máy đã nhường lượt'
+        }
+        if (bet[0] == bet[1] && money.includes(0)) finish()
+        else render()
+    }
+
+    function finish(winner) {
+        done = true;
+        reveal = winner === undefined
+        if (reveal) {
+            while (board.length < 5) board.push(pile.pop())
+            let diff = best(h[0].concat(board)) - best(h[1].concat(board))
+            winner = diff > 0 ? 0 : diff < 0 ? 1 : 2
+        }
+        if (winner == 2) {
+            money[0] += pot / 2;
+            money[1] += pot / 2
+        } else money[winner] += pot
+        notice = winner == 2 ? 'Hòa • Mỗi bên nhận ' + pot / 2 : (winner ? 'Máy thắng' : 'Bạn thắng') + ' ' + pot + ' chip'
+        notice += reveal ? ' · Bạn có ' + names[kind(h[0].concat(board))] + ' · Máy có ' + names[kind(h[1].concat(board))] : ' · ' + (winner ? 'Bạn' : 'Máy') + ' bỏ bài'
+        render()
+    }
+    const limit = () => Math.min(...money.map((x, i) => x + bet[i])),
+        high = () => Math.max(...bet)
+
+    function move(target) {
+        if (done) return
+        let i = turn,
+            d = high() - bet[i]
+        if (target < 0) return finish(1 - i)
+        if (target > high()) {
+            target = Math.min(target, limit());
+            minRaise = Math.max(minRaise, target - high())
+            pay(i, target - bet[i]);
+            acted = true;
+            notice = (i ? 'Máy' : 'Bạn') + ' tố lên ' + target
+        } else {
+            pay(i, d);
+            notice = (i ? 'Máy' : 'Bạn') + (d ? ' theo ' + d : ' nhường lượt')
+            if (acted || money.includes(0)) {
+                if (board.length == 5 || money.includes(0)) return finish()
+                board.push(...pile.splice(0, board.length ? 1 : 3));
+                bet = [0, 0];
+                minRaise = 20;
+                acted = false;
+                turn = 1 - button;
+                notice = '';
+                return render()
+            }
+            acted = true
+        }
+        turn = 1 - i;
+        render()
+    }
+
+    function botPlay() {
+        let d = high() - bet[1],
+            strength = kind(h[1].concat(board)),
+            r = Math.random()
+        if (d > 20 && r < (strength >= 2 ? .04 : strength ? .17 : .42) * Math.min(1, d * 3 / pot)) return move(-1)
+        if (limit() > high() && r > (strength >= 2 ? .5 : .83) && high() < 160) return move(high() + Math.max(minRaise, Math.round(pot / 20) * 10))
+        move(0)
+    }
+
+    function showCards(id, a) {
+        let el = $(id);
+        if (el.dataset.cards != a.join()) {
+            el.innerHTML = a.map(card).join('');
+            el.dataset.cards = a.join()
+        }
+    }
+
+    function render() {
+        for (let i of[0, 1]) {
+            let el = $('s' + i);
+            el.className = 'seat' + (i == button ? ' dealer' : '') + (!done && turn == i ? ' active' : '')
+            el.innerHTML = avatar(i) + '<div><b>' + (i ? 'Cáo • Máy' : 'Bạn') + '</b><em>' + money[i].toLocaleString('vi') + '</em></div>'
+            showCards('h' + i, i && !reveal ? ['?', '?'] : h[i])
+        }
+        showCards('board', board.concat(Array(5 - board.length).fill('-')))
+        $('round').textContent = 'Ván ' + hand;
+        $('pot').textContent = pot
+        $('stage').textContent = done ? 'KẾT QUẢ' : ['PRE-FLOP', '', '', 'FLOP', 'TURN', 'RIVER'][board.length]
+        $('msg').innerHTML = done ? '<b>' + notice + '</b>' : (notice ? notice + ' · ' : '') + '<b>' + (turn ? 'Máy đang nghĩ…' : 'Đến lượt bạn') + '</b> · ' + names[kind(h[0].concat(board))]
+        for (let id of['fold', 'call', 'raise']) {
+            $(id).hidden = done;
+            $(id).disabled = !!turn
+        }
+        $('raise').disabled = !!turn || limit() <= high()
+        $('call').textContent = bet[1] > bet[0] ? 'Theo ' + (bet[1] - bet[0]) : 'Nhường lượt'
+        $('next').hidden = !done;
+        $('next').textContent = money.includes(0) ? 'Trận mới' : 'Ván tiếp theo →'
+        if (turn && !done) timer = setTimeout(botPlay, 850)
+    }
+
+    function popup(title, html) {
+        $('box').innerHTML = '<button aria-label="Đóng" onclick="this.parentNode.close()">✕</button><h2>' + title + '</h2>' + html
+        $('box').showModal()
+    }
+
+    function choose() {
+        let max = limit(),
+            min = Math.min(max, high() + minRaise)
+        popup('Tố lên <span id="sum">' + min + '</span> chip', 'Mức tối đa bằng số chip hai bên có thể cùng đặt trong vòng này.<input aria-label="Mức tố" id="amt" type="range" min="' + min + '" max="' + max + '" value="' + min + '" step="10" oninput="document.getElementById(\'sum\').textContent=this.value"><button id="ok" class="gold">Xác nhận</button><button id="all">Tối đa · ' + max + '</button>')
+        $('ok').onclick = () => {
+            $('box').close();
+            move(+$('amt').value)
+        }
+        $('all').onclick = () => {
+            $('amt').value = max;
+            $('sum').textContent = max
+        }
+    }
+
+    function resetGame() {
+        popup('Bắt đầu trận mới?', 'Mỗi bên sẽ có lại 1.000 chip ảo. Ván hiện tại sẽ kết thúc.<p><button id="reset">Chơi lại</button></p>');
+        $('reset').onclick = () => {
+            $('box').close();
+            money = [1000, 1000];
+            hand = 0;
+            deal()
+        }
+    }
+
+    function gallery() {
+        popup('Bộ bài 52 lá', '<div id="cards">' + deck.map(card).join('') + '</div>')
+    }
+
+    function rules() {
+        popup('Texas Hold’em', 'Mỗi bên có 2 lá riêng. Ghép 5 lá mạnh nhất từ 2 lá riêng và 5 lá chung. Có thể dùng cả 5 lá chung. Hai bên chỉ chơi bằng chip ảo.<p>Ván đầu mở sẵn Flop với 20 chip mỗi bên và máy đã nhường lượt. Từ ván sau, người có nút D đặt 10 chip và đi trước vòng đầu, bên kia đặt 20 và đi trước các vòng sau. Các vòng lần lượt là Pre-flop, Flop (3 lá), Turn (+1), River (+1).</p>Bỏ bài để dừng và mất số chip đã đặt. Nhường lượt khi không cần thêm chip. Theo để bằng mức cược của đối thủ. Tố để nâng mức cược. Khi một bên hết chip và bên kia đã theo, bàn sẽ mở hết các lá còn lại.<h3>Từ mạnh đến yếu</h3><ol>' + ['Sảnh chúa — 10 J Q K A cùng chất', 'Thùng phá sảnh — 5 lá liên tiếp cùng chất', 'Tứ quý — 4 lá cùng hạng', 'Cù lũ — một bộ ba và một đôi', 'Thùng — 5 lá cùng chất', 'Sảnh — 5 lá liên tiếp, A có thể đứng trước 2', 'Sám cô — 3 lá cùng hạng', 'Hai đôi — 2 cặp khác hạng', 'Một đôi — 2 lá cùng hạng', 'Mậu thầu — so lá cao nhất'].map(x => '<li>' + x + '</li>').join('') + '</ol>Cùng loại thì so hạng bộ bài và các lá phụ trong 5 lá tốt nhất. Nếu bằng nhau, hai bên chia đều tổng cược.')
+    }
+    deal(true)
+</script>
+
+</html>

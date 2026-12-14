@@ -1,0 +1,16 @@
+.pulse-turn { animation: pulseTurn 1s infinite alternate; }
+@keyframes pulseTurn { to { box-shadow: 0 0 34px #f2cd83cc; } }
+.chip-fly { position: fixed; z-index: 100; width: 24px; height: 24px; border-radius: 50%; background: #d33d45; border: 3px dashed #fff; pointer-events: none; }
+.chat-bubble {
+  position: fixed;
+  z-index: 50;
+  max-width: 220px;
+  border-radius: 12px;
+  background: #fff;
+  color: #17212a;
+  padding: 8px 10px;
+  box-shadow: 0 6px 20px #0008;
+  font-size: 13px;
+}
+.winner-glow { animation: winnerGlow 1.2s ease-in-out infinite alternate; }
+@keyframes winnerGlow { from { box-shadow: 0 0 10px #f2cd83; } to { box-shadow: 0 0 38px #ffe3a1; } }

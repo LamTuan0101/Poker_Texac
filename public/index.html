@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Royal Felt • Texas Hold'em</title>
+  <link rel="stylesheet" href="/css/main.css">
+  <link rel="stylesheet" href="/css/lobby.css">
+  <link rel="stylesheet" href="/css/table.css">
+  <link rel="stylesheet" href="/css/cards.css">
+  <link rel="stylesheet" href="/css/animations.css">
+  <link rel="stylesheet" href="/css/responsive.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <button class="brand" id="homeButton"><span>♠</span><b>ROYAL FELT</b></button>
+      <div class="top-actions">
+        <button id="soundButton" aria-label="Bật hoặc tắt âm thanh">🔊</button>
+        <button id="fullscreenButton" aria-label="Toàn màn hình">⛶</button>
+      </div>
+    </header>
+
+    <main id="lobby" class="lobby">
+      <section class="hero">
+        <div class="brand-mark">♠</div>
+        <h1>ROYAL FELT</h1>
+        <p>TEXAS HOLD'EM</p>
+      </section>
+      <section class="lobby-card">
+        <label>Tên người chơi
+          <input id="playerName" maxlength="20" autocomplete="nickname" value="Người chơi">
+        </label>
+        <div class="avatar-picker" id="avatarPicker" aria-label="Chọn avatar"></div>
+        <div class="lobby-actions">
+          <button class="gold" id="playBot">CHƠI VỚI MÁY</button>
+          <button id="createRoom">TẠO PHÒNG</button>
+          <button id="joinRoom">THAM GIA PHÒNG</button>
+        </div>
+      </section>
+      <nav class="lobby-nav">
+        <button data-dialog="rules">Luật chơi</button>
+        <button data-dialog="ranking">Xếp hạng bài</button>
+        <button data-dialog="guide">Hướng dẫn</button>
+      </nav>
+    </main>
+
+    <main id="gameScreen" class="game-screen" hidden>
+      <aside class="room-bar">
+        <div><span>Phòng</span><b id="roomCode">------</b></div>
+        <button id="copyCode">Sao chép mã</button>
+        <button id="copyInvite">Sao chép lời mời</button>
+        <button id="leaveRoom" class="danger">Rời phòng</button>
+      </aside>
+      <section id="waitingRoom" class="waiting-room" hidden>
+        <h2>Phòng chờ</h2>
+        <div id="memberList" class="member-list"></div>
+        <div class="waiting-actions">
+          <button id="readyButton">Sẵn sàng</button>
+          <button class="gold" id="startButton" hidden>BẮT ĐẦU</button>
+        </div>
+      </section>
+      <section id="tableArea" class="table-area" hidden>
+        <div class="table-shell">
+          <div class="table-felt">
+            <div id="seats"></div>
+            <div class="board-center">
+              <div class="pot-badge">POT <b id="potValue">0</b></div>
+              <div id="communityCards" class="community-cards"></div>
+              <div id="stageLabel" class="stage-label">PRE-FLOP</div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <footer id="gameFooter" class="game-footer" hidden>
+        <div id="actionNotice"></div>
+        <div class="betting-controls">
+          <button id="foldButton" data-action="fold" class="fold">Bỏ bài</button>
+          <button id="checkCallButton" data-action="check">Nhường</button>
+          <div class="raise-box">
+            <button id="raiseButton" data-action="raise">Tố</button>
+            <input id="raiseAmount" type="range" min="20" max="100" value="20">
+          </div>
+          <button id="allInButton" data-action="allin" class="gold">All-in</button>
+        </div>
+      </footer>
+      <div id="chatBubbles"></div>
+      <div class="chat">
+        <div id="chatMessages"></div>
+        <input id="chatInput" maxlength="160" placeholder="Nhắn tin...">
+        <button id="chatSend">Gửi</button>
+      </div>
+    </main>
+  </div>
+
+  <dialog id="modal"><button class="modal-close" aria-label="Đóng">✕</button><div id="modalContent"></div></dialog>
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>

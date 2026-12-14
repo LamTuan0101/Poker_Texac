@@ -1,0 +1,47 @@
+@media (max-width: 900px) {
+  .lobby { grid-template-columns: 1fr; gap: 16px; padding: 22px; }
+  .hero { display: none; }
+  .lobby-card { width: min(520px, 100%); justify-self: center; }
+  .member-list { grid-template-columns: repeat(2, 1fr); }
+  .table-shell { width: 94vw; height: 58vh; }
+  .seat { width: 145px; }
+  .seat-cards { top: 76%; }
+  .poker-card { width: 58px; height: 82px; }
+  .seat-card { width: 48px; height: 68px; }
+  .betting-controls button { min-width: 92px; }
+  .raise-box input { width: 92px; }
+}
+@media (max-width: 600px), (orientation: portrait) and (max-height: 700px) {
+  .topbar { height: 54px; padding: 0 12px; }
+  .brand b { font-size: 13px; }
+  .brand span { font-size: 25px; }
+  .lobby { min-height: calc(100vh - 54px); align-content: start; padding: 16px 12px 70px; }
+  .lobby-card { padding: 18px; }
+  .lobby-nav { flex-wrap: wrap; }
+  .game-screen { height: calc(100vh - 54px); }
+  .room-bar { height: 42px; }
+  .room-bar button { font-size: 11px; padding: 4px 6px; }
+  .room-bar > div { display: none; }
+  .table-area { height: calc(100% - 42px); }
+  .table-shell { width: 96vw; height: 52vh; min-height: 330px; padding: 8px; }
+  .seat { width: 118px; min-height: 58px; padding: 4px 7px 4px 4px; }
+  .seat-avatar { width: 38px; height: 38px; font-size: 19px; }
+  .seat-info b { max-width: 68px; font-size: 12px; }
+  .seat-cards { display: none; }
+  .community-cards { gap: 3px; min-height: 70px; }
+  .poker-card { width: 48px; height: 68px; }
+  .game-footer { min-height: 108px; }
+  .betting-controls { width: 100%; gap: 4px; justify-content: center; }
+  .betting-controls button { min-width: 68px; padding: 7px 5px; font-size: 13px; }
+  .raise-box { flex: 0 1 75px; }
+  .raise-box input { width: 75px; }
+  .chat { display: none; }
+  .member-list { grid-template-columns: 1fr; }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .topbar { height: 48px; }
+  .game-screen { height: calc(100vh - 48px); }
+  .table-shell { height: 72vh; width: 76vw; }
+  .game-footer { min-height: 92px; }
+  .chat { display: none; }
+}

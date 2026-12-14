@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: royal-felt-poker
+    runtime: node
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
