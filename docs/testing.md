@@ -1,5 +1,12 @@
 # Kiểm thử
 
-Chạy `npm test`. Test runner Node.js kiểm tra deck, evaluator, room state và kết nối Socket.IO.
+Thiết lập một lần:
 
-Kiểm tra hai context trình duyệt riêng để xác minh private hand và hành động theo lượt.
+```powershell
+npm ci
+npx playwright install chromium
+```
+
+Chạy toàn bộ suite bằng `npm test`. Node.js Test Runner thực thi các bài unit, tích hợp Socket.IO và Playwright. Browser test khởi chạy ứng dụng và dùng hai browser context độc lập.
+
+Phạm vi kiểm thử có 1.000 ván mô phỏng, side pot/split pot, private cards, reconnect, timeout, auto-next-hand, asset paths và console error. Render thật và stress test nhiều phiên đồng thời chưa được chạy.

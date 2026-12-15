@@ -14,3 +14,6 @@
 }
 .winner-glow { animation: winnerGlow 1.2s ease-in-out infinite alternate; }
 @keyframes winnerGlow { from { box-shadow: 0 0 10px #f2cd83; } to { box-shadow: 0 0 38px #ffe3a1; } }
+.winning-card { outline: 3px solid #f2cd83; filter: drop-shadow(0 0 10px #f2cd83); }
+.dimmed-card { opacity: .48; }
+.animation-clone { will-change: transform, opacity; }

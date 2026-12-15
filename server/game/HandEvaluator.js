@@ -1,6 +1,12 @@
 import { RANKS } from '../utils/constants.js';
 
 const rankValue = rank => RANKS.indexOf(rank) + 2;
+const scored = (category, tiebreak, name, cards) => ({
+  category,
+  tiebreak,
+  name,
+  cards: cards.map(card => card.code)
+});
 
 function combinations(cards, count = 5) {
   if (count === 0) return [[]];
@@ -26,33 +32,33 @@ export function evaluateFive(cards) {
       if (unique[i] - unique[i + 4] === 4) { straight = unique[i]; break; }
     }
   }
-  if (flush && straight === 14) return { category: 9, tiebreak: [14], name: 'Sảnh chúa' };
-  if (flush && straight) return { category: 8, tiebreak: [straight], name: 'Thùng phá sảnh' };
+  if (flush && straight === 14) return scored(9, [14], 'Sảnh chúa', cards);
+  if (flush && straight) return scored(8, [straight], 'Thùng phá sảnh', cards);
   if (groups[0][1] === 4) {
     const quad = groups[0][0];
     const kicker = values.find(v => v !== quad);
-    return { category: 7, tiebreak: [quad, kicker], name: 'Tứ quý' };
+    return scored(7, [quad, kicker], 'Tứ quý', cards);
   }
   if (groups[0][1] === 3 && groups[1]?.[1] >= 2) {
-    return { category: 6, tiebreak: [groups[0][0], groups[1][0]], name: 'Cù lũ' };
+    return scored(6, [groups[0][0], groups[1][0]], 'Cù lũ', cards);
   }
-  if (flush) return { category: 5, tiebreak: values, name: 'Thùng' };
-  if (straight) return { category: 4, tiebreak: [straight], name: 'Sảnh' };
+  if (flush) return scored(5, values, 'Thùng', cards);
+  if (straight) return scored(4, [straight], 'Sảnh', cards);
   if (groups[0][1] === 3) {
     const kickers = values.filter(v => v !== groups[0][0]).slice(0, 2);
-    return { category: 3, tiebreak: [groups[0][0], ...kickers], name: 'Sám cô' };
+    return scored(3, [groups[0][0], ...kickers], 'Sám cô', cards);
   }
   if (groups[0][1] === 2 && groups[1]?.[1] === 2) {
     const pairs = [groups[0][0], groups[1][0]].sort((a, b) => b - a);
     const kicker = values.find(v => v !== pairs[0] && v !== pairs[1]);
-    return { category: 2, tiebreak: [...pairs, kicker], name: 'Hai đôi' };
+    return scored(2, [...pairs, kicker], 'Hai đôi', cards);
   }
   if (groups[0][1] === 2) {
     const pair = groups[0][0];
     const kickers = values.filter(v => v !== pair).slice(0, 3);
-    return { category: 1, tiebreak: [pair, ...kickers], name: 'Một đôi' };
+    return scored(1, [pair, ...kickers], 'Một đôi', cards);
   }
-  return { category: 0, tiebreak: values, name: 'Mậu thầu' };
+  return scored(0, values, 'Mậu thầu', cards);
 }
 
 export function evaluate(cards) {
@@ -60,7 +66,7 @@ export function evaluate(cards) {
   let best = null;
   for (const five of combinations(cards, 5)) {
     const result = evaluateFive(five);
-    if (!best || compareEvaluations(result, best) > 0) best = result;
+    if (!best || compareEvaluations(result, best) > 0) best = { ...result, cards: five.map(card => card.code) };
   }
   return best;
 }

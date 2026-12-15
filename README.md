@@ -7,8 +7,11 @@ Royal Felt là ứng dụng Texas Hold'em đa người chơi theo thời gian th
 - Lobby, chọn tên/avatar, tạo và tham gia phòng bằng mã 6 ký tự.
 - Mật khẩu phòng, 2–6 ghế, chip ban đầu, blind và thời gian lượt.
 - Multiplayer Socket.IO server-authoritative với reconnect token 60 giây.
-- Deck 52 lá, hand evaluator, betting, pot và bot.
-- Giao diện casino responsive, SVG bài/chip, GSAP, âm thanh và chat.
+- Dealer/SB/BB rotation, check/call/raise/all-in, short all-in, side pot, split pot và hoàn cược dư.
+- Deck xáo bằng bộ sinh số ngẫu nhiên crypto; bài đối thủ không lộ trước showdown.
+- Reconnect trong 60 giây, timeout server, tự bắt đầu hand kế tiếp sau 5 giây và replay sau Game Over.
+- 52 lá SVG phục vụ nội bộ, GSAP được phục vụ từ dependency local.
+- Giao diện responsive, chat, âm thanh và Bot.
 
 ## Cài đặt
 
@@ -18,6 +21,7 @@ Yêu cầu Node.js LTS 20 trở lên.
 cd D:\New_folder\Poker_Texac
 npm ci
 npm run generate:cards
+npx playwright install chromium
 npm start
 ```
 
@@ -36,7 +40,8 @@ Mở `http://localhost:3000`.
 npm test
 ```
 
-Test kiểm tra deck 52 lá, hạng bài, sảnh A2345, turn và kết nối hai socket client.
+`npm test` chạy Node.js unit/integration tests và Playwright với hai browser context. Lần đầu cần cài browser bằng `npx playwright install chromium`.
+Các kiểm tra bao gồm hand evaluator, side pot, short all-in, reconnect, timeout, room isolation, một hand qua Socket.IO, tự chuyển hand sau 5 giây và 1.000 ván mô phỏng bảo toàn chip.
 
 ## GitHub và Render
 
@@ -53,5 +58,7 @@ Trên Render dùng build `npm ci`, start `npm start`, health `/health`, runtime 
 - Phiên bản đầu lưu phòng trong bộ nhớ; restart server làm mất trạng thái.
 - Chế độ nhiều server instance cần Redis adapter và state store.
 - Mật khẩu phòng lưu trong bộ nhớ để bảo vệ cơ bản, không phải tài khoản.
+- Chưa xác minh mọi animation, chiến lược Bot và các tình huống cạnh tranh bằng tải nhiều người.
+- Chưa thực hiện deploy thật lên Render.
 
 Tài liệu chi tiết nằm trong `docs/`.

@@ -14,6 +14,7 @@ const io = new Server(server, { cors: { origin: true, credentials: true } });
 const roomManager = new RoomManager();
 
 app.use(express.json());
+app.use('/vendor/gsap', express.static(path.join(__dirname, '..', 'node_modules', 'gsap', 'dist')));
 app.use(express.static(path.join(__dirname, '..', 'public')));
 app.get('/health', (_req, res) => res.json({
   status: 'ok',

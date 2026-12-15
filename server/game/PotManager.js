@@ -5,13 +5,21 @@ export default class PotManager {
 
   reset() { this.pots = []; }
 
-  add(playerId, amount) {
-    let pot = this.pots.find(p => p.eligible.has(playerId));
-    if (!pot) {
-      pot = { amount: 0, eligible: new Set([playerId]) };
-      this.pots.push(pot);
+  refundUncalled(players) {
+    let refunded = 0;
+    while (true) {
+      const ranked = [...players]
+        .filter(player => player.contributed > 0)
+        .sort((a, b) => b.contributed - a.contributed);
+      if (ranked.length === 0 || ranked[0].contributed === (ranked[1]?.contributed ?? 0)) break;
+      const top = ranked[0];
+      const excess = top.contributed - (ranked[1]?.contributed ?? 0);
+      top.contributed -= excess;
+      top.bet = Math.max(0, top.bet - excess);
+      top.chips += excess;
+      refunded += excess;
     }
-    pot.amount += amount;
+    return refunded;
   }
 
   calculateContributions(players) {
@@ -23,11 +31,11 @@ export default class PotManager {
       const amount = (level - previous) * contributors.length;
       this.pots.push({
         amount,
-        eligible: new Set(contributors.filter(p => !p.folded).map(p => p.id))
+        eligible: new Set(contributors.filter(p => !p.folded).map(p => p.id)),
+        contributors: contributors.map(p => p.id)
       });
       previous = level;
     }
-    if (!this.pots.length) this.pots.push({ amount: 0, eligible: new Set(players.filter(p => !p.folded).map(p => p.id)) });
     return this.total;
   }
 

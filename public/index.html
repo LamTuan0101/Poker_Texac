@@ -63,6 +63,7 @@
       <section id="tableArea" class="table-area" hidden>
         <div class="table-shell">
           <div class="table-felt">
+            <div id="deckAnchor" aria-hidden="true"></div>
             <div id="seats"></div>
             <div class="board-center">
               <div class="pot-badge">POT <b id="potValue">0</b></div>
@@ -74,7 +75,7 @@
       </section>
       <footer id="gameFooter" class="game-footer" hidden>
         <div id="actionNotice"></div>
-        <div class="betting-controls">
+        <div class="betting-controls" id="bettingControls">
           <button id="foldButton" data-action="fold" class="fold">Bỏ bài</button>
           <button id="checkCallButton" data-action="check">Nhường</button>
           <div class="raise-box">
@@ -83,6 +84,7 @@
           </div>
           <button id="allInButton" data-action="allin" class="gold">All-in</button>
         </div>
+        <button id="replayButton" class="gold" hidden>CHƠI LẠI</button>
       </footer>
       <div id="chatBubbles"></div>
       <div class="chat">
@@ -95,7 +97,7 @@
 
   <dialog id="modal"><button class="modal-close" aria-label="Đóng">✕</button><div id="modalContent"></div></dialog>
   <script src="/socket.io/socket.io.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="/vendor/gsap/gsap.min.js"></script>
   <script type="module" src="/js/main.js"></script>
 </body>
 </html>

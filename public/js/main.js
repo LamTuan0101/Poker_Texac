@@ -12,6 +12,7 @@ const animation = new AnimationManager();
 const $ = selector => document.querySelector(selector);
 let session = null;
 let state = null;
+let suppressAnimations = false;
 
 lobby.setup();
 
@@ -42,7 +43,10 @@ $('#playBot').onclick = () => {
     session = { playerId: response.playerId, token: response.token, roomCode: response.roomCode };
     saveSession();
     socket.emit('room:addBot', {}, botResponse => {
-      if (!botResponse.ok) showError(botResponse.error);
+      if (!botResponse.ok) return showError(botResponse.error);
+      socket.emit('room:start', {}, startResponse => {
+        if (!startResponse?.ok) showError(startResponse?.error || 'Không thể bắt đầu ván');
+      });
     });
   });
 };
@@ -92,6 +96,7 @@ function handleJoinResponse(response) {
   session = { playerId: response.playerId, token: response.token, roomCode: response.roomCode };
   saveSession();
   $('#modal').close();
+  state = null;
   showGame(response.state);
 }
 
@@ -103,6 +108,10 @@ function showLobby() {
 }
 
 function showGame(nextState) {
+  const previous = state;
+  if (previous && previous.gameId === nextState.gameId
+      && (nextState.stateVersion < previous.stateVersion
+        || (nextState.stateVersion === previous.stateVersion && nextState.handId === previous.handId))) return;
   state = nextState;
   $('#lobby').hidden = true;
   $('#gameScreen').hidden = false;
@@ -111,6 +120,8 @@ function showGame(nextState) {
   $('#tableArea').hidden = !state.started;
   $('#gameFooter').hidden = !state.started;
   renderState();
+  if (!suppressAnimations && previous) animation.transition(previous, state);
+  suppressAnimations = false;
 }
 
 function saveSession() {
@@ -119,12 +130,14 @@ function saveSession() {
 
 function renderState() {
   if (!state) return;
+  $('#gameScreen').dataset.stateVersion = String(state.stateVersion);
   $('#waitingRoom').hidden = state.started;
   $('#tableArea').hidden = !state.started;
   $('#gameFooter').hidden = !state.started;
   $('#roomCode').textContent = state.code;
   $('#potValue').textContent = state.pot.toLocaleString('vi-VN');
   $('#stageLabel').textContent = ({ preflop: 'PRE-FLOP', flop: 'FLOP', turn: 'TURN', river: 'RIVER', showdown: 'SHOWDOWN' })[state.stage] || '';
+  if (state.stage === 'gameover') $('#stageLabel').textContent = 'GAME OVER';
   renderSeats($('#seats'), state, session?.playerId);
   renderCommunity($('#communityCards'), state.board);
   renderWaiting();
@@ -143,13 +156,34 @@ function renderWaiting() {
     list.append(member);
   });
   $('#startButton').hidden = state.ownerId !== session?.playerId;
+  $('#startButton').disabled = state.players.length < 2 || state.players.some(player => !player.bot && !player.ready);
   $('#readyButton').textContent = state.players.find(p => p.id === session?.playerId)?.ready ? 'Hủy sẵn sàng' : 'Sẵn sàng';
 }
 
 function renderActions() {
   const me = state.players.find(p => p.id === session?.playerId);
   const myTurn = state.turnPlayerId === session?.playerId;
-  ['foldButton', 'checkCallButton', 'raiseButton', 'allInButton'].forEach(id => $(`#${id}`).disabled = !myTurn);
+  const gameOver = state.stage === 'gameover';
+  $('#bettingControls').hidden = gameOver;
+  $('#replayButton').hidden = !gameOver || state.ownerId !== session?.playerId;
+  if (gameOver) {
+    $('#actionNotice').textContent = 'TRẬN ĐẤU KẾT THÚC · Chủ phòng có thể bắt đầu trận mới';
+  } else if (state.stage === 'showdown') {
+    const payouts = {};
+    for (const pot of state.pots || []) {
+      for (const [playerId, amount] of Object.entries(pot.payouts)) {
+        payouts[playerId] = (payouts[playerId] || 0) + amount;
+      }
+    }
+    $('#actionNotice').textContent = state.winners.map(playerId => {
+      const winner = state.players.find(player => player.id === playerId);
+      return `${winner?.name || 'Người chơi'}${winner?.handResult?.name ? ` · ${winner.handResult.name}` : ''} +${(payouts[playerId] || 0).toLocaleString('vi-VN')}`;
+    }).join(' | ');
+  } else {
+    $('#actionNotice').textContent = myTurn ? 'ĐẾN LƯỢT BẠN' : '';
+  }
+  ['foldButton', 'checkCallButton', 'allInButton'].forEach(id => $(`#${id}`).disabled = !myTurn);
+  $('#raiseButton').disabled = !myTurn || !state.canRaise;
   if (!me) return;
   const highBet = Math.max(0, ...state.players.map(p => p.bet));
   const toCall = highBet - me.bet;
@@ -158,13 +192,18 @@ function renderActions() {
   $('#raiseAmount').max = me.chips + me.bet;
   $('#raiseAmount').min = Math.min(me.chips + me.bet, highBet + state.minRaise);
   $('#raiseAmount').value = $('#raiseAmount').min;
-  $('#actionNotice').textContent = myTurn ? 'ĐẾN LƯỢT BẠN' : (state.stage === 'showdown' ? 'KẾT QUẢ VÁN BÀI' : '');
 }
 
 ['foldButton', 'checkCallButton', 'raiseButton', 'allInButton'].forEach(id => {
   $(`#${id}`).onclick = () => {
     const action = $(`#${id}`).dataset.action;
-    const payload = action === 'raise' ? { amount: Number($('#raiseAmount').value) } : {};
+    const payload = {
+      stateVersion: state.stateVersion,
+      gameId: state.gameId,
+      handId: state.handId,
+      actionId: globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random()}`,
+      ...(action === 'raise' ? { amount: Number($('#raiseAmount').value) } : {})
+    };
     socket.emit(action === 'fold' ? 'player:fold' : action === 'check' ? 'player:check'
       : action === 'call' ? 'player:call' : action === 'raise' ? 'player:raise' : 'player:allIn', payload, response => {
         if (!response?.ok) showError(response?.error);
@@ -178,6 +217,9 @@ $('#readyButton').onclick = () => {
   socket.emit('room:ready', { ready: !me?.ready });
 };
 $('#startButton').onclick = () => socket.emit('room:start', {}, response => {
+  if (!response?.ok) showError(response?.error);
+});
+$('#replayButton').onclick = () => socket.emit('room:start', {}, response => {
   if (!response?.ok) showError(response?.error);
 });
 $('#leaveRoom').onclick = () => socket.emit('room:leave', {}, () => showLobby());
@@ -197,11 +239,15 @@ function sendChat() {
 socket.on('room:updated', nextState => {
   if (session) showGame(nextState);
 });
-socket.on('game:started', nextState => showGame(nextState));
-socket.on('game:state', nextState => { state = nextState; renderState(); });
+socket.on('game:started', () => {});
+socket.on('game:state', nextState => showGame(nextState));
+socket.on('disconnect', () => {
+  if (!session) return;
+  suppressAnimations = true;
+  animation.cancelAll();
+});
 socket.on('player:action', payload => {
   audio.play(payload.action);
-  if (payload.action === 'allin') animation.chip($('#seats'));
 });
 socket.on('chat:message', message => {
   const line = document.createElement('div');
@@ -254,10 +300,22 @@ async function reconnect() {
   if (!saved) return;
   try {
     session = JSON.parse(saved);
+    suppressAnimations = true;
     socket.emit('player:reconnect', session, response => {
-      if (response?.ok) showGame(response.state);
+      if (response?.ok) {
+        state = null;
+        showGame(response.state);
+      }
       else localStorage.removeItem('royalFeltSession');
     });
   } catch { localStorage.removeItem('royalFeltSession'); }
 }
 socket.on('connect', reconnect);
+
+setInterval(() => {
+  if (!state?.turnDeadlineAt || !state.turnPlayerId) return;
+  const left = Math.max(0, state.turnDeadlineAt - Date.now());
+  const progress = Math.max(0, Math.min(100, left / state.turnTimeout * 100));
+  const activeSeat = document.querySelector('.seat.active .turn-timer');
+  if (activeSeat) activeSeat.style.setProperty('--progress', `${progress}%`);
+}, 250);

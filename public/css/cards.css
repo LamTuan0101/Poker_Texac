@@ -5,7 +5,8 @@
   box-shadow: 0 5px 12px #00151199;
   object-fit: contain;
   background: var(--cream);
-  perspective: 600px;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
 }
 .seat-card {
   width: 58px;
@@ -29,6 +30,7 @@
 .seat.active { border-color: var(--gold); box-shadow: 0 0 24px #f2cd8388; }
 .seat.folded { filter: grayscale(.8); opacity: .72; }
 .seat-avatar {
+  position: relative;
   width: 48px;
   height: 48px;
   flex: none;
@@ -38,6 +40,17 @@
   background: #526875;
   font-size: 25px;
 }
+.turn-timer {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  background: conic-gradient(var(--gold) var(--progress, 0%), #ffffff24 0);
+  mask: radial-gradient(transparent 61%, #000 65%);
+  opacity: 0;
+  transition: opacity .15s;
+}
+.seat.active .turn-timer { opacity: 1; }
+.seat-roles { color: var(--gold); }
 .seat-info { min-width: 0; text-align: left; }
 .seat-info b { display: block; max-width: 100px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .seat-info em { color: var(--gold); font-style: normal; font-weight: 800; }
